@@ -1,0 +1,78 @@
+\documentclass[12pt, a4paper, oneside]{report}
+
+% Packages
+\usepackage{graphicx} % Required for inserting images
+\usepackage{geometry}
+\usepackage[utf8]{inputenc}
+
+\usepackage[czech]{babel}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{parskip}
+\usepackage{hyphenat}
+\usepackage{xurl}
+\usepackage[T1]{fontenc}
+
+% Replace with listing
+%\usepackage{minted}
+%\usemintedstyle{borland}
+%\usepackage{showframe}
+
+\usepackage{pdfpages}
+\usepackage[autostyle,style=czech,czech=quotes]{csquotes}
+\usepackage{hyperref}
+
+% Font settings
+\renewcommand{\rmdefault}{ptm} % Times font
+\renewcommand{\sfdefault}{phv} % Helvetica font
+
+% List of figures settings
+\renewcommand{\listfigurename}{Seznam obrázků}
+
+% Config
+\geometry{a4paper, left=2.5cm, right=2.5cm, top=3cm, bottom=3cm}
+\onehalfspacing
+
+% Change chapter style
+  \titleformat{\chapter}[display]
+  {\normalfont\bfseries\huge}
+  {}
+  {0pt}
+  {\thechapter\hspace{0.5cm}}
+  
+\titlespacing{\chapter}
+  {0pt}
+  {-70pt} % Remove whitespace above chapter title
+  {0pt}
+
+  \titleformat{name=\chapter,numberless}[display]
+  {\normalfont\bfseries\huge}
+  {}
+  {0pt}
+  {}
+
+% New commands
+  \newcommand{\chapterStar}[1]{
+  \chapter*{#1}\stepcounter{chapter}\addcontentsline{toc}{chapter}{#1}  
+  }
+
+  \newcommand{\mycite}[1]{
+  \cite{#1}
+  }
+
+\begin{document}
+\pagenumbering{gobble}
+\input{layout/title}
+\input{layout/declaration}
+\input{layout/resume}
+\input{layout/tableOfContents}
+\pagenumbering{arabic}
+\setcounter{page}{8} % Table of contents occupies 2 pages
+\input{texts/content}
+\input{layout/literatureList}
+\input{layout/figuresGraphsTablesList}
+\input{layout/attachementsList}
+\pagenumbering{Roman}
+\input{layout/attachements/content}
+\end{document}
