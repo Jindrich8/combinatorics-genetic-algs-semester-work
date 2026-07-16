@@ -1,0 +1,25 @@
+\chapterStar{Kombinatorické optimalizační problémy}
+% https://www.sciencedirect.com/topics/computer-science/combinatorial-optimization-problem
+%
+Optimalizační problémy s diskrétním prostorem řešení, tedy problémy pro něž se hledá minimální či maximální prvek v konečné množině prvků reprezentující prostor všech prvků splňující optimalizační podmínky. 
+
+Řešení těchto problémů lze popsat jako nalezení možného řešení, tedy splňujícího podmínky pro daný problém, s minimální či maximální hodnotou účelové funkce v diskrétním prostoru, kdy účelová funkce přiřazuje možným výsledkům jejich kvalitu.
+
+
+
+
+\section{Metody řešení optimalizačních problémů}
+Algoritmy řešící tyto problémy lze klasifikovat na základě garantované minimální kvality, tedy odchylky výsledku účelové funkce pro nalezené řešení od výstupu účelové funkce pro optimální řešení, tedy odchylky od minima či maxima účelové funkce.
+
+Klasifikace metod dle kvality nalezeného řešení:\footnote{Toto dělení slouží pro vytvoření představu o možných způsobů řešení kombinatorických optimalizačních problémů na základě garantované kvality nalezeného řešení. Dělení je zjednodušené a nemá za cíl být úplné ani teoreticky správné.}
+\begin{itemize}
+    \item Exaktní, schopné nalézt optimální řešení v daném čase.\\Ty lze dále rozdělit dle jejich zaměření na:
+    \begin{itemize}
+        \item Obecné,jež je možné využít na řešení jakéhokoli kombinatorického optimalizačního problému, jež fungují na bázi prohledávání prostoru všech možných řešení.
+        \item Specifické pro daný problém neschopné řešit jiné problémy.
+    \end{itemize}
+    \item Aproximační, garantující kvalitu řešení, tedy vzdálenost od optimálního řešení.
+    \item Heuristiky schopné nalézt přijatelné řešení v přijatelném čase, tyto metody nemusí garantovat kvalitu nalezeného řešení.\\Část heuristik nemusí pro daný problém v aktuálním běhu nalézt žádné možné řešení daného problému.
+\end{itemize}
+
+% https://www.researchgate.net/publication/226228299_Classification_of_applied_methods_of_combinatorial_optimization
