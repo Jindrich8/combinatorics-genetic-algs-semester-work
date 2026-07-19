@@ -8,7 +8,7 @@ Optimalizační problémy s diskrétním prostorem řešení, tedy problémy pro
 
 
 
-\section{Metody řešení optimalizačních problémů}
+\section{Metody řešení kombinatorických optimalizačních problémů}
 Algoritmy řešící tyto problémy lze klasifikovat na základě garantované minimální kvality, tedy odchylky výsledku účelové funkce pro nalezené řešení od výstupu účelové funkce pro optimální řešení, tedy odchylky od minima či maxima účelové funkce.
 
 Klasifikace metod dle kvality nalezeného řešení:\footnote{Toto dělení slouží pro vytvoření představu o možných způsobů řešení kombinatorických optimalizačních problémů na základě garantované kvality nalezeného řešení. Dělení je zjednodušené a nemá za cíl být úplné ani teoreticky správné.}
@@ -23,3 +23,58 @@ Klasifikace metod dle kvality nalezeného řešení:\footnote{Toto dělení slou
 \end{itemize}
 
 % https://www.researchgate.net/publication/226228299_Classification_of_applied_methods_of_combinatorial_optimization
+
+Mnoho metod využitelných pro kombinatorickou optimalizaci lze použít i pro řešení ostatních problémů, například spojitých.
+
+\section{Heuristiky}
+Aproximační metody pro konkrétní problém založené na postupu, jež by měl vést k možnému řešení s dostatečnou kvalitou, t.j. hodnotou objektové funkce nepříliš vzdálenou od minima či maxima objektové funkce.
+
+V kontextu prohledávání stavového prostoru jde o prohledávání na základě určité metriky relevantní vzhledem k řešenému problému, to jest upřednostňování stavů k prohledání způsobem, jež by měl vést k dostatečně dobrému řešení v přijatelném čase.
+
+Heuristiky se používají pro problémy či určité instance problémů, jež nelze vyřešit v přijatelném čase pomocí exaktního algoritmu a aproximační algoritmus nesplňuje kvalitativní nároky na řešení či není schopen toto řešení získat dostatečně rychle.
+
+Nejjednodušším příkladem heuristiky je metoda pokusu a omylu, kdy dochází ke zkoušení různých způsobů či stavů a na jejich základě dochází k volbě nového způsobu či stavu, jež by měl mít z dostupných informací vyšší šanci na vyřešení problému, t.j. řešení s dostatečnou kvalitou.
+
+\subsection{Horolezecký algoritmus}
+
+% https://cs.wikipedia.org/wiki/Heuristika
+% Může být heuristika deterministická? - 
+% Je A* heuristika? - (Návrh - neověřeno:) Heuristika vs Algoritmus využívající heuristiku - je to ten rozdíl?
+% Ž eby heuristika byl tedy způsob prohledávání stavového prostoru jež může určitý algoritmus využívat k nalezení řešení a tento algoritmus může být deterministický či stochastický, tedy heuristika není stochastická či deterministická ? - idk
+% Z obrázku v tomto papíře plyne, že heuristiky jsou čistě stochastické (obor ML - odlišné definice pro různá odvětví?) - https://www.researchgate.net/publication/377659324_Hybrid_approaches_to_optimization_and_machine_learning_methods_a_systematic_literature_review (Fig 1.)
+% Odpovědi ohledně rozdílů mezi heuristikami a metaheuristikami https://www.researchgate.net/post/Deference_between_Heuristic_Metaheuristic_algorithms.
+
+\section{Metaheuristiky}
+Vysokoúrovňové heuristiky aplikovatelné na širokou škálu problémů bez velkého přizpůsobování danému problému.
+Poskytují šablonu jež je potřeba vyplnit na základě řešeného problému.
+
+Používají se většinou pro problémy pro něž není znám algoritmus, specifický pro daný problém, schopný poskytnout dostatečně dobré řešení v přijatelném čase.
+
+Většina metaheuristik je stochastická, tedy jejich výsledky se mohou lišit mezi spuštěními a inspirovaná přírodou, t.j. založená na chování určitého druhu, některého chemicko-fyzikálního jevu, principu z biologie atd..
+
+Metaheuristiky jsou úspěšné na daném optimalizačním problému v případě, že udrží rovnováhu mezi zkoušením nových řešení a vylepšováním stávajících řešení. A pokud provádí tyto dvě činnosti efektivně v rámci stavového prostoru řešeného problému.
+Průzkum nových řešení je důležitý kvůli úniku z lokálních optim, tedy lokálních extrému objektové funkce.
+Bez vylepšování stávajících řešení nedojde k nalezení nejlepšího lokálního optima, jež může být i globálním extrémem objektové funkce.
+
+Metaheuristiky lze rozdělit na dvě hlavní skupiny, ty založené na jediném řešení, jenž prozkoumávají prostor řešeních v okolí aktuálního řešení a populační metaheuristiky, jež prozkoumávají více různých řešení naráz.
+Populační techniky by měly umožnit větší prozkoumání prostoru a metody založené na lokálním prohledávání mohou lépe vylepšit a využít stávající řešení k získání lokálního optima v blízkosti tohoto řešení.\footnote{Toto dělení je do značné míry hrubé a nemusí v mnoha případech odpovídat skutečnosti, vždy záleží na konkrétní metaheuristice, její implementaci a problému na nějž je nasazena.}
+
+Názvy a příslušné zkratky zde uvedených metaheuristik jsou uváděny anglicky z důvodu jednoduššího vyhledání dané metaheuristiky. 
+
+\subsection{Metaheuristiky založené na jediným řešením}
+
+
+\subsubsection{Simulated Annealing - SA}
+
+
+\subsubsection{Tabu search - TS}
+
+\subsection{Metaheuristiky založení na populaci řešení}
+
+\subsubsection{Ant colony optimization - ACO}
+
+\subsubsection{Particle swarm optimization - PS}
+
+\subsubsection{Genetic algorithms - GA}
+
+% https://www.sciencedirect.com/science/article/abs/pii/S0020025513001588?via%3Dihub
