@@ -1,7 +1,7 @@
 \chapterStar{Kombinatorické optimalizační problémy}
 % https://www.sciencedirect.com/topics/computer-science/combinatorial-optimization-problem
 %
-Optimalizační problémy s diskrétním prostorem řešení, tedy problémy pro něž se hledá minimální či maximální prvek v konečné množině prvků reprezentující prostor všech prvků splňující optimalizační podmínky. 
+Optimalizační problémy s diskrétním prostorem řešení, tedy problémy pro něž se hledá minimální či maximální prvek v konečné množině prvků reprezentující prostor všech prvků splňující optimalizační podmínky.
 
 Řešení těchto problémů lze popsat jako nalezení možného řešení, tedy splňujícího podmínky pro daný problém, s minimální či maximální hodnotou účelové funkce v diskrétním prostoru, kdy účelová funkce přiřazuje možným výsledkům jejich kvalitu.
 
@@ -14,10 +14,10 @@ Algoritmy řešící tyto problémy lze klasifikovat na základě garantované m
 Klasifikace metod dle kvality nalezeného řešení:\footnote{Toto dělení slouží pro vytvoření představu o možných způsobů řešení kombinatorických optimalizačních problémů na základě garantované kvality nalezeného řešení. Dělení je zjednodušené a nemá za cíl být úplné ani teoreticky správné.}
 \begin{itemize}
     \item Exaktní, schopné nalézt optimální řešení v daném čase.\\Ty lze dále rozdělit dle jejich zaměření na:
-    \begin{itemize}
-        \item Obecné,jež je možné využít na řešení jakéhokoli kombinatorického optimalizačního problému, jež fungují na bázi prohledávání prostoru všech možných řešení.
-        \item Specifické pro daný problém neschopné řešit jiné problémy.
-    \end{itemize}
+          \begin{itemize}
+              \item Obecné,jež je možné využít na řešení jakéhokoli kombinatorického optimalizačního problému, jež fungují na bázi prohledávání prostoru všech možných řešení.
+              \item Specifické pro daný problém neschopné řešit jiné problémy.
+          \end{itemize}
     \item Aproximační, garantující kvalitu řešení, tedy vzdálenost od optimálního řešení.
     \item Heuristiky schopné nalézt přijatelné řešení v přijatelném čase, tyto metody nemusí garantovat kvalitu nalezeného řešení.\\Část heuristik nemusí pro daný problém v aktuálním běhu nalézt žádné možné řešení daného problému.
 \end{itemize}
@@ -25,6 +25,8 @@ Klasifikace metod dle kvality nalezeného řešení:\footnote{Toto dělení slou
 % https://www.researchgate.net/publication/226228299_Classification_of_applied_methods_of_combinatorial_optimization
 
 Mnoho metod využitelných pro kombinatorickou optimalizaci lze použít i pro řešení ostatních problémů, například spojitých.
+
+Dále uvedené příklady algoritmů, heuristik a metaheuristik jsou zjednodušené a mají za cíl pouze vysvětlit základní princip na němž daná metoda funguje. U všech těchto příkladů je uveden odkaz na zdroj s více informacemi o dané metodě.
 
 \section{Heuristiky}
 Aproximační metody pro konkrétní problém založené na postupu, jež by měl vést k možnému řešení s dostatečnou kvalitou, t.j. hodnotou objektové funkce nepříliš vzdálenou od minima či maxima objektové funkce.
@@ -36,6 +38,11 @@ Heuristiky se používají pro problémy či určité instance problémů, jež 
 Nejjednodušším příkladem heuristiky je metoda pokusu a omylu, kdy dochází ke zkoušení různých způsobů či stavů a na jejich základě dochází k volbě nového způsobu či stavu, jež by měl mít z dostupných informací vyšší šanci na vyřešení problému, t.j. řešení s dostatečnou kvalitou.
 
 \subsection{Horolezecký algoritmus}
+Horolezecký algoritmus dokáže stejně jako jako \textquote{Gradient descend} algoritmus, tedy sestup pomocí gradientu, nalézt lokální optimum pro počáteční bod v prostoru, avšak na rozdíl od sestupu pomocí gradientu funguje i pro nediferencovatelné funkce.
+
+Vybere nejlepší řešení v okolí aktuálního řešení, jež je lepší než stávající řešení a označí ho jako aktuální, pokud žádné takové řešení neexistuje, je prohledávání ukončeno.
+
+Tato heuristika je schopna rychle nalézt lokální optimum, avšak není schopna z něj uniknout, tedy pokud lokální optimum aktuálního řešení není dostatečně dobré, tato heuristika lepší řešení nenajde.
 
 % https://cs.wikipedia.org/wiki/Heuristika
 % Může být heuristika deterministická? - 
@@ -59,22 +66,89 @@ Bez vylepšování stávajících řešení nedojde k nalezení nejlepšího lok
 Metaheuristiky lze rozdělit na dvě hlavní skupiny, ty založené na jediném řešení, jenž prozkoumávají prostor řešeních v okolí aktuálního řešení a populační metaheuristiky, jež prozkoumávají více různých řešení naráz.
 Populační techniky by měly umožnit větší prozkoumání prostoru a metody založené na lokálním prohledávání mohou lépe vylepšit a využít stávající řešení k získání lokálního optima v blízkosti tohoto řešení.\footnote{Toto dělení je do značné míry hrubé a nemusí v mnoha případech odpovídat skutečnosti, vždy záleží na konkrétní metaheuristice, její implementaci a problému na nějž je nasazena.}
 
-Názvy a příslušné zkratky zde uvedených metaheuristik jsou uváděny anglicky z důvodu jednoduššího vyhledání dané metaheuristiky. 
+Nejlepších výsledků dosahují metaheuristiky nejvíce přizpůsobené danému problému, často se kombinují s dalšími metodami řešení (heuristikami a metaheuristikami). 
+Postup kombinování metaheuristiky a dalších algoritmů, heuristik či metaheuristik se občas nazývá hybridizací.
+
+Názvy a příslušné zkratky zde uvedených metaheuristik jsou uváděny anglicky z důvodu jednoduššího vyhledání dané metaheuristiky.
+
+
 
 \subsection{Metaheuristiky založené na jediným řešením}
-
+Metaheuristiky vylepšující jedno řešení.
 
 \subsubsection{Simulated Annealing - SA}
+Metaheuristika založená na procesu simulovaného žíhání, kdy se kov zahřeje na vysokou teplotu při níž se částice náhodně uspořádají, čímž dochází k zahlazení defektů a následném pomalém zchlazení, jež pomalu ustálí jejich pozici bez vzniku dalších defektů uvnitř tělesa.
 
+
+Algoritmus po celou dobu svého provádění pracuje pouze s jedním řešením jež náhodně nahrazuje sousedy, čímž se posouvá v prostoru.
+Zpočátku jsou přijímána i o mnoho horší řešení, avšak tato schopnost se s počtem iterací významně snižuje.
+
+Tohoto snižování je dosaženo držením si tzv. teploty, jež určuje schopnost přijímat řešení horší kvality než má aktuální řešení.
+Před snížením teploty je prozkoumáváno okolí dokud nedojde ke splnění tzv. podmínky equilibria, jež určuje dostatečnost průzkumu řešeních, jež mohou být nalezena při aktuální teplotě. Následně je snížena teplota, čímž dojde ke snížení schopnosti algoritmu unikat z lokálních optim, tedy překonávat oblasti horší kvality a celý postup se opakuje do splnění ukončovací podmínky, což může být např. počet iterací, čas, či získání řešení s dostatečnou kvalitou.
+
+Další možností je stanovení podmínky equilibria jako pokaždé splněné a místo toho pouze velice pomalu snižovat teplotu dokud nedojde k naplnění ukončovací podmínky.
+
+Jelikož algoritmus mohl navštívit lepší řešení než řešení při jeho ukončení, základním vylepšením je uchovávání si nejlepší navštívené řešení.
+
+Parametry:
+\begin{itemize}
+    \item Počáteční teplota - T.
+    \item Funkce pro akceptaci nového řešení na základě aktuálního řešení a teploty.
+    \item Podmínka equilibria.
+    \item Ukončovací podmínka.
+\end{itemize}
 
 \subsubsection{Tabu search - TS}
+Ukládá navštívená řešení do paměti a poté jí využívá k prozkoumávání dosud nenavštívených řešení pomocí lokálního prohledávání (např. horolezeckého algoritmu).
+
+Základní paměťovou strukturou podle níž je tato metoda pojmenována je tabu list uchovávající posledních \textquote{n} řešeních.
+
+Parametry:
+\begin{itemize}
+    \item Paměťová struktura a její velikost.
+    \item Lokální prohledávání.
+\end{itemize}
 
 \subsection{Metaheuristiky založení na populaci řešení}
 
 \subsubsection{Ant colony optimization - ACO}
+Optimalizace pomocí mravenčí kolonie je založená na způsobu jímž mravenci hledají potravu.
+Při hledání potravy mravenci prozkoumávají okolí hnízda a využívají feromony k označování preferovaných cest, jež by měly dovést zbytek mravenců k potravě. 
 
-\subsubsection{Particle swarm optimization - PS}
+Tato konstrukční stochastická metaheuristika pracuje na základě hledání nejlepší cesty, je proto nutné řešení reprezentovat jako cestu skládající se z částí.
+Inteligentního chování je zde dosaženo pomocí interakce více jednoduchých agentů skrze prostředí (feromony).
 
-\subsubsection{Genetic algorithms - GA}
+Mravenci prozkoumávají prostor a dávají přednost stopám s vyšším obsahem feromonů a těm, jež jsou preferované zvolenou heuristikou. V případě nalezení potravy se mravenci vrací do mraveniště nechávajíc za sebou stopu z feromonů, tyto feromony se postupně vypařují čímž se zvyšuje šance pro nacházení nových cest. Krátké vysoce kvalitní cesty jsou preferovány. 
 
+Po návratu všech mravenců lze provést centralizované akce jako například přidání více feromonů na nejkvalitnější dosud nalezené možné řešení nebo nejlepší řešení získané v aktuální iteraci. Také je možné vylepšení některých řešení pomocí lokálního prohledávání nebo jiným způsobem.
+
+Tento postup je opakován do té doby dokud není splněna ukončovací podmínka, což může být např. určité množství iterací či minimální kvalita nejlepšího možného řešení.
+
+Jelikož jsou mravenci v jedné iteraci na sobě nezávislý lze mnoho částí provádět zároveň, tedy konkurenčně.
+
+Nemožné cesty lze řešit více způsoby, jedním z nich je zakázání budování těchto cest, avšak v takovém případě je třeba se vypořádat s mravenci, jež již nemohou z aktuální cesty udělat možné řešení. Dalším přístupem je penalizace nemožných řešení, kombinací obou těchto metod či jiným způsobem vhodným pro daný problém.
+
+Komponenty:
+\begin{itemize}
+    \item Mravenci - agenti prozkoumávající prostor, skládající řešení dle umístěných feromonů, heuristiky použité pro prohledávání prostoru a náhody.
+    \item Míra vypařování feromonů.
+    \item Množství feromonů, jež je přidáno na mravencem získané řešení.
+    \item Ukončovací podmínka.
+    \item Rozhodovací podmínka určující způsob jímž mravenec navštíví další část řešení dle vybrané heuristiky, feromonů v prostředí a náhody.
+    \item Centralizované akce, obohacující decentralizovaný systém tvořený agenty komunikujícími spolu skrze prostředí pomocí feromonů.
+\end{itemize}
+
+% https://www.researchgate.net/publication/226007381_The_Ant_Colony_Optimization_Metaheuristic_Algorithms_Applications_and_Advances
+
+\subsubsection{Genetic algorithm - GA}
+Genetický algoritmus spadá pod evoluční metaheuristiky inspirované evolucí.
+
+GA si udržuje populaci řešení v níž mají lepší jedinci vyšší šanci na reprodukci při níž dochází ke vzniku nového jedince z páru rodičovských řešení, takto vzniklý jedinec může zmutovat, čímž dochází ke zvýšení diverzity v populaci. Po získání daného počtu potomků je stávající populace nahrazena novou populací vzniklou ze staré populace a jejich potomků. 
+
+Zvýšená šance lepších jedinců se podílet na potomcích a způsob jímž dochází ke vzniku nové populace zde utváří selekční tlak k produkci lepších generací řešení.
+
+
+GA je podrobněji popsán v následující části.
+
+% https://pmc.ncbi.nlm.nih.gov/articles/PMC7599983/
 % https://www.sciencedirect.com/science/article/abs/pii/S0020025513001588?via%3Dihub
