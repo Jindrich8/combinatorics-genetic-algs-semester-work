@@ -1,18 +1,43 @@
 \chapterStar{Genetický algoritmus}
 Genetický algoritmus známý pod svou zkratkou GA z anglického \textquote{Genetic algorithm} je metaheuristika inspirovaná procesem evoluce v přírodě.
 
-Vzhledem k jeho inspiraci evolucí byly převzaty názvy některých jeho částí právě z biologie.
+Z počáteční populace řešení jsou vybrány dvojice jedinců pro vytvoření nových řešení, s tím, že zdatnější jedinci mají vyšší šanci na výběr. Každá dvojice je poté s určitou pravděpodobností nahrazena svou rekombinací a následně použita k vytvoření nové populace z té stávající. Tento proces se opakuje dokud nedojde k naplnění ukončovací podmínky jako je např. maximální počet generací či maximální čas od spuštění.
 
-Slovníček:
-\begin{description}
-    \item[populace] Skupina řešení problému nad nimiž algoritmus operuje.
-    \item[fenotyp] Nebo také jedinec, označuje jedno řešení daného problému.
-    \item[genotyp] Reprezentuje jedno řešení.
-    \item[chromozom] Chromozom 
-    \item[gen] 
-    \item[alela] 
-    \item[křížení] 
-    \item[mutace] 
-\end{description}
+Proces GA:
+\begin{enumerate}
+    \item Ohodnocení jedinců v populaci.
+    \item Vybrání rodičů, přičemž jedinci s vyšším ohodnocením mají vyšší pravděpodobnost výběru.
+    \item Vytvoření potomků z rodičů pomocí křížení, neboli rekombinaci řešení a mutace.
+    \item Vytvoření nové populace ze stávající populace a potomků.
+    \item Ukončení v případě splnění podmínky nebo pokračování 1. krokem.
+\end{enumerate}
+
+\section{Reprezentace řešení neboli kódování}
+Jedinec v populaci je reprezentován svým chromozomem, jenž je běžně reprezentován sekvencí genů jež mohou nabývat určitých hodnot známých jako alely.
+
+Chromozom je nejčastěji reprezentován binárním řetězcem pevné délky, při čemž jednotlivé bity představují geny nabývajících hodnot 1 nebo 0.
+
+Přehled běžných kódování:
+\begin{itemize}
+    \item Binární kódování - Chromozom je binární řetězec pevné délky, v němž každý bit představuje jeden gen.
+    \item Reálné kódování - Gen je reprezentován číslem, znakem či jinou strukturou odpovídající řešenému problému.
+    \item Permutační kódování - Chromozom je sekvence celých čísel představujících pořadí prvků. Hodnota genu na i-té pozici určuje číslo prvku na této pozici.
+\end{itemize}
+
+
+\section{Ohodnocení jedinců}
+Ohodnocení jedince udává kvalitu řešení jež je reprezentováno jeho chromozomem.
+Aby byl algoritmus efektivní je nutné vybrat vhodnou hodnotící funkci, tato funkce by měla mít dostatečně rozlišit mezi jedinci a zároveň probíhat v přijatelném čase.
+
+\section{Výběr rodičů}
+Výběr jedinců použitých pro vytvoření nových individuí by měl preferovat ty s vyšším ohodnocením, avšak zároveň je nutné udržet dostatečnou rozmanitost v populaci aby nedošlo k předčasné konvergenci tedy zdegenerování populace kdy jsou nalezena pouze nedostatečně kvalitní řešení, jejichž účastí v dalším evolučním procesu již nelze získat přijatelné jedince.
+
+Jednou z nejjednodušších metod výběru je tzv. Ruleta či ruletové kolo při němž je šance na výběr jedince přímoúměrná jeho ohodnocení. Jedinec s ohodnocením \textquote{o} má šanci na výběr \textquote{P}
+
+\section{Tvorba potomků}
+
+
+\section{Vytvoření nové populace}
+
 
 % https://pmc.ncbi.nlm.nih.gov/articles/PMC7599983/
