@@ -13,15 +13,16 @@ Proces GA:
 \end{enumerate}
 
 \section{Reprezentace řešení neboli kódování}
+\label{sec:encoding}
 Jedinec v populaci je reprezentován svým chromozomem, jenž je běžně reprezentován sekvencí genů jež mohou nabývat určitých hodnot známých jako alely.
 
 Chromozom je nejčastěji reprezentován binárním řetězcem pevné délky, při čemž jednotlivé bity představují geny nabývajících hodnot 1 nebo 0.
 
 Přehled běžných kódování:
 \begin{itemize}
-    \item Binární kódování - Chromozom je binární řetězec pevné délky, v němž každý bit představuje jeden gen.
+    \item \label{binary-encoding} Binární kódování - Chromozom je binární řetězec pevné délky, v němž každý bit představuje jeden gen.
     \item Reálné kódování - Gen je reprezentován číslem, znakem či jinou strukturou odpovídající řešenému problému.
-    \item Permutační kódování - Chromozom je sekvence celých čísel představujících pořadí prvků. Hodnota genu na i-té pozici určuje číslo prvku na této pozici.
+    \item \label{permutation-encoding} Permutační kódování - Chromozom je sekvence celých čísel představujících pořadí prvků. Hodnota genu na i-té pozici určuje číslo prvku na této pozici.
 \end{itemize}
 
 
@@ -30,14 +31,204 @@ Ohodnocení jedince udává kvalitu řešení jež je reprezentováno jeho chrom
 Aby byl algoritmus efektivní je nutné vybrat vhodnou hodnotící funkci, tato funkce by měla mít dostatečně rozlišit mezi jedinci a zároveň probíhat v přijatelném čase.
 
 \section{Výběr rodičů}
-Výběr jedinců použitých pro vytvoření nových individuí by měl preferovat ty s vyšším ohodnocením, avšak zároveň je nutné udržet dostatečnou rozmanitost v populaci aby nedošlo k předčasné konvergenci tedy zdegenerování populace kdy jsou nalezena pouze nedostatečně kvalitní řešení, jejichž účastí v dalším evolučním procesu již nelze získat přijatelné jedince.
+Výběr jedinců použitých pro vytvoření nových individuí by měl preferovat ty s vyšším ohodnocením. Avšak zároveň je nutné udržet dostatečnou rozmanitost v populaci, aby nedošlo k předčasné konvergenci. Tedy zdegenerování populace, kdy jsou nalezena pouze nedostatečně kvalitní řešení, jejichž účastí v dalším evolučním procesu již nelze získat přijatelné jedince.
 
-Jednou z nejjednodušších metod výběru je tzv. Ruleta či ruletové kolo při němž je šance na výběr jedince přímoúměrná jeho ohodnocení. Jedinec s ohodnocením \textquote{o} má šanci na výběr \textquote{P}
+Jednou z nejjednodušších metod výběru je tzv. Ruleta či ruletové kolo \ref{rulet-wheel} při němž je šance na výběr jedince přímoúměrná jeho ohodnocení.
+
+\subsection{Ruleta (fitness-proportionate selection)}
+\label{rulet-wheel}
+Na rozdíl od hazardní hry stejného jména je v tomto případě ruletové kolo rozděleno na $N$ polí, kde $N$ je velikost populace, každé o velikosti ohodnocení daného jedince. Jedinci s vyšším ohodnocením jsou tedy zastoupeni větší výsečí kola a mají tak větší pravděpodobnost výběru než jedinci s nižším ohodnocením zastoupení menší výsečí ruletového kola.
+
+\[
+    P_i = \frac{o(S_i)}{\sum\limits_{j=1}^{N} o(S_j)}
+\]
+Kde $P_i$ je pravděpodobnost výběru i-tého jedince z populace $S$, o velikosti $N$ a s ohodnocovací funkcí $o$.
+
+Tento způsob lze implementovat například tím způsobem, že vygenerujeme náhodné číslo $r$ od $0$ do součtu všech ohodnocení $O = \sum_{1}^{n} o(S_i)$ a následně procházíme jednotlivce, kdy od $r$ odečteme jeho ohodnocení a pokračujeme tímto způsobem do té doby, dokud není $r \leq 0$ v takovém případě je daný jedinec vybrán.
+\begin{algorithm}
+    \caption{Algoritmus pro výběr jednoho z rodičů pro tvorbu potomků.}
+    \begin{algorithmic}[1]
+        \Function{VyberRodice}{$S$, $N$, $o$, $r$}
+        \For{$i \gets 1, N$}
+        \State $r \gets r - o(S_i)$
+        \If{$r \leq 0$}
+        \State \Return $r$
+        \EndIf
+        \EndFor
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+
+Další příklady metod výběru (názvy jsou uvedené v anglickém jazyce pro snadnější dohledání uvedených metod):
+\begin{description}
+    \item[Stochastic universal sampling] Toto je vylepšený výběr pomocí rulety, kdy jsou všichni rodiče vybráni najednou. Místo generování náhodného čísla pro každého rodiče zvlášť je vygenerováno pouze jedno náhodné číslo a zbylá jsou určena tak, aby v pravidelných rozestupech pokryli celé ruletové kolo.
+
+    Pro výběr $k$ rodičů lze toto provést určením $k$ čísel od $0$ do součtu všech ohodnocení $O$, s rozestupy $\frac{O}{k}$: $ C = \left\{\,i \in \left\{\,0,\,1,\,...,\,N-1\,\right\};\,i * \frac{O}{k}\,\right\}$. A následně přičtením ke všem těmto číslům náhodné odsazení $r_s$ mezi $0$ a $\frac{O}{k}$, takže $ R = \{\,c \in C;\,c+r_s\,\}$. A následně je každý z $k$ rodičů vybrán s unikátním číslem $r \in R$ pomocí klasické rulety\ref{rulet-wheel}.
+
+    \item[Rank] Tato metoda je stejná jako výběr klasickou ruletou, avšak ohodnocovací funkce použitá pro výběr $c$ vrací pozici jedince v populaci o velikosti $N$ seřazené dle ohodnocovací funkce $o$.
+
+          \[
+              p_i = \frac{i}{\sum\limits_{j=1}{N}j} = \frac{2 * i}{N * (N + 1)}
+          \]
+
+          Jelikož je pravděpodobnost výběru závislá na pořadí a ne na skutečném ohodnocení, tento způsob výběru brání předčasné konvergenci a dokáže udržet selekční tlak i v pozdějších iteracích, kdy mohou být rozdíly mezi jedinci příliš malé ke konvergenci v přijatelném čase. Avšak zároveň může docházet ke zveličování rozdílů mezi jedinci v případě populace s rozdíly v ohodnocení menšími než $1$.
+          Zveličování rozdílů lze předejít změnou rozdílů mezi jedinci z $1$ na nižší číslo větší než 0.
+          I-tý jedinec je poté vybrán s pravděpodobností $p_i$ danou vztahem:
+          % Odkaz na knihu (str. 47) - převzato odtamtud
+          \[
+              p_i = \frac{Min + (i - 1) * Step}{\sum\limits_{j=1}{N}(Min + (j - 1) * Step)} = \frac{2 * (Min + (i - 1) * Step)}{N * (2 * Min + (N - 1) * Step)}
+          \]
+          kde N je velikost populace, $Min > 0$, $Step > 0$ a vyjadřuje rozdíl v novém ohodnocení mezi jedinci použitého pro výběr pomocí klasické rulety.
+
+          Dále dochází ke zpomalení konvergence kvůli potlačování rozdílů mezi výrazně zdatnějšími jedinci a méně zdatnými jedinci, toto je cena za uchování větší různorodosti v populaci a tím sníženého rizika předčasné konvergence.
+
+    \item[Tournament] Výběr pomocí turnaje funguje na bázi výběru $m (m \geq 2)$ náhodných jedinců z nichž je vybrán nejlepší z nich. Pro výběr $k$ rodičů je tedy třeba provést $k$ výběrů. Udržuje diverzitu v populaci. S rostoucím $m$ se zvyšuje selektivní tlak a snižuje různorodost.
+\end{description}
 
 \section{Tvorba potomků}
+Potomci jsou vytvářeni pomocí aplikace operátoru křížení (crossover operator) s určitou pravděpodobností na páry rodičů a následné aplikaci operátoru mutace (mutation operator) s danou pravděpodobností mutace.
+
+Proces tvorby potomků:
+\begin{enumerate}
+    \item Získání potomků aplikací operátoru křížení na pár rodičů s určitou pravděpodobností, jinak použití rodičů jako potomků.
+    \item Aplikace operátoru mutace s danou pravděpodobností na získané potomky.
+\end{enumerate}
+
+\begin{algorithm}
+    \caption{Algoritmus vytvoření potomků z rodičů.}
+    \begin{algorithmic}[1]
+        \Function{VytvorPotomky}{$P$, $p_c$, $p_m$}
+        \State $O_c \gets \emptyset$
+        \For{$(p_1, p_2) \in R$}
+        \If{$Random(0, 1) < p_k$}
+        \State $O_c \gets O_c \cup Cross(r_1,r_2)$
+        \Else
+        \State $O_c \gets O_c \cup \{\,r_1, r_2\,\}$
+        \EndIf
+        \EndFor
+        \State $O \gets \emptyset$
+        \For{$o_c \in O_c$}
+        \If{$Random(0, 1) < p_m$}
+        \State $O \gets O \cup \{\,Mutation(o_c)\,\}$
+        \Else
+        \State $O \gets O \cup \{\,o_c\,\}$
+        \EndIf
+        \EndFor
+        \State \Return $O$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Operátor křížení}
+Tento operátor bývá většinou nejvýznamnějším operátorem v genetickém algoritmu. Jeho aplikací na pár rodičů by mělo dojít ke vzniku potomků, kombinujících části řešení ze svých rodičů. Jelikož mají lepší jedinci vyšší pravděpodobnost stát se rodiči, tak dochází spíše ke křížení lepších jedinců, tedy kombinování částí řešení s vyšším ohodnocením.
+
+Křížení jako všechny části této metaheuristiky by mělo, co nejvíce využívat informace o daném problému a tím zefektivnit a zlepšit práci genetického algoritmu. Tento operátor také velmi závisí na zvoleném kódování \ref{sec:encoding}.
+
+Jeden z nejjednodušších operátorů křížení používaný zejména s binárním kódováním \ref{binary-encoding} je jednobodové křížení \ref{sec:single-point-crossover}.
+
+% Kam to dát?
+Pro permutační kódování nelze využít standardní operátory jako např. jednobodové \ref{sec:single-point-crossover} či vícebodové \ref{sec:k-point-crossover} křížení, protože by mohlo dojít k duplikaci alel, tudíž je nutné využít jiný způsob křížení či opravit chybné chromozomy po křížení.
+
+\subsubsection{Jednobodové křížení}
+\label{sec:single-point-crossover}
+Při jednobodovém křížení je vybrán náhodný gen v chromozomu, jež se nenachází na jeho počátku ani konci. A následně jsou všechny geny počínaje tímto genem vyměněny mezi rodiči, tím vzniknou 2 potomci, jež obsahují části chromozomu po obou rodičích.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cc} \toprule
+        Rodičovské chromozomy    & Chromozomy potomků       \\ \midrule
+        0110101\,|\,\textbf{000} & 0110101\,|\,\textbf{101} \\
+        1011011\,|\,\textbf{101} & 1011011\,|\,\textbf{000} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Příklad 1-bodového křížení od 8. genu dvou rodičů s binárními chromozomy o délce 10}
+    \label{table:1-point-crossover-example}
+\end{table}
+
+
+\subsubsection{2-bodové a k-bodové křížení (2-point and k-point crossover)}
+\label{sec:k-point-crossover}
+Tento způsob rekombinace funguje skrze segmentaci chromozomů rodičů na $k$ náhodných unikátních pozicích z množiny $\{\,1,...,L\,\}$, kde $L$ je délka chromozomu, a výměnou sudých segmentů mezi rodiči, čímž dojde k vytvoření dvou potomků těchto rodičů.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cc} \toprule
+        Rodičovské chromozomy                       & Chromozomy potomků                          \\ \midrule
+        01\,|\,\textbf{10101}\,|\,0\,|\,\textbf{00} & 01\,|\,\textbf{11011}\,|\,0\,|\,\textbf{01} \\
+        10\,|\,\textbf{11011}\,|\,1\,|\,\textbf{01} & 10\,|\,\textbf{10101}\,|\,1\,|\,\textbf{00} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Příklad 3-bodového křížení dvou rodičů s binárními chromozomy o délce 10}
+    \label{table:3-point-crossover-example}
+\end{table}
+
+\subsubsection{Uniformní křížení}
+V případě uniformního křížení se rozhoduje o výměně mezi rodiči na úrovni jednotlivých genů. I-tý gen je tedy s pravděpodobností $p_i$, typicky $p_i = 0.5$, prohozen mezi rodiči.
+
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cc} \toprule
+        Rodičovské chromozomy                          & Chromozomy potomků                             \\ \midrule
+        0\textbf{1}1\textbf{01}0\textbf{1}00\textbf{0} & 0\textbf{0}1\textbf{10}0\textbf{1}00\textbf{1} \\
+        1\textbf{0}1\textbf{10}1\textbf{1}10\textbf{1} & 1\textbf{1}1\textbf{01}1\textbf{1}10\textbf{0} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Příklad uniformního křížení dvou rodičů s binárními chromozomy o délce 10}
+    \label{table:uniform-crossover-example}
+\end{table}
+
+\subsubsection{Partially mapped crossover (PMX)}
+Jeden z nejpoužívanějších operátorů křížení pro permutační kódování \ref{permutation-encoding}.
+
+Rodiče si vymění část chromozomu stejně jako při 2-bodovém křížení a následně dojde k opravení výsledných chromozomů aby došlo k zachování platné permutace. Opravení probíhá 
+
+Tento operátor se ukázal být lepší než CX a OX operátory křížení pro problém obchodního cestujícího (Traveling salesman problem - TSP). % https://www.researchgate.net/publication/382947478_A_Comparative_Analysis_of_PMX_CX_and_OX_Crossover_operators_for_solving_Travelling_Salesman_Problem
+% https://pmc.ncbi.nlm.nih.gov/articles/PMC7599983/
+
+Postup:
+\begin{enumerate}
+    \item Zvol segment genů s minimální délkou jedna, jež se prohodí mezi rodiči.
+    \item Prohoď zvolené segmenty.
+    \item Vytvoř obousměrná přepisovací pravidla z prohozených segmentů, spoj přepisovací pravidla pro stejné hodnoty.
+    \item Oprav neprohozené segmenty dle přepisovacích pravidel.
+\end{enumerate}
+
+Příklad:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cc} \toprule
+        Rodičovské chromozomy         & Chromozomy potomků                          \\ \midrule
+        01\,|\,\textbf{23456}\,|\,789 & 01\,|\,\textbf{36598}\,|\,7\underline{24} \\
+        12\,|\,\textbf{36598}\,|\,074 & 1\underline{8}\,|\,\textbf{23456}\,|\,07\underline{9} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Příklad PMX operátoru pro zkřížení dvou rodičů s permutačním kódováním}
+    \label{table:pmx-crossover-example}
+\end{table}
+
+\subsection{Operátor mutace}
+S malou pravděpodobností provede náhodnou změnu v chromozomu potomka, čímž zvýší diverzitu populace a zabraňuje předčasné konvergenci k neoptimálním řešením. Tato komponenta tedy provádí určitou formu lokálního prohledávání v kontextu genetického algoritmu.
+
 
 
 \section{Vytvoření nové populace}
+Po získání potomků z vybraných rodičů je třeba vytvořit novou populaci z té stávající a právě vytvořených potomků.
+Na zvoleném způsobu vytvoření populace záleží také počet rodičů vybraných pro křížení a vytvoření potomků.
 
+\begin{itemize}
+    \item Nahrazení populace - V tomto případě je celá stávající populace nahrazena vytvořenými potomky. Aby nedocházelo k zmenšování populace je nutné, v případě produkce 2 potomků na jeden pár rodičů, vybrat počet rodičů roven velikosti populace všech jedinců. Zvyšuje šanci na zdegenerování populace pozbytím slibných jedinců jejich neúčasti na tvorbě potomků či aplikací operátorů křížení a mutace.
+    \item Elitizmus - Nejlepší jedinci jsou přeneseni do nové populace spolu s vytvořenými potomky. Řeší problém ztráty slibných jedinců z minulých generací.
+    \item Steady state reproduction - Část nejhorších jedinců je nehrazena novými potomky. Tato metoda se snaží o zachování co největší části populace. Podmínky pro účast potomků v nové populaci lze dále zpřísnit například na bázi jejich ohodnocení, jež by mělo být vyšší než ohodnocení nejslabšího jedince v populaci.
+\end{itemize}
+
+V případě potřeby, co největší rozmanitosti lze využít techniky pro redukci podobných jedinců v populaci, jako například:
+\begin{itemize}
+    \item Potomci identičtí s některým jedincem populace jsou automaticky vyloučeni z účasti na nové populaci.
+    \item Crowding - Potomek nahradí nejpodobnějšího jedince v populaci.
+    \item Potomek nahradí rodiče pouze pokud je sám zdatnější.
+    \item Penalizace podobných jedinců na úrovni ohodnocovací funkce, kdy je ohodnocení jedince nižší čím je vyšší výskyt podobných jedinců v populaci.
+\end{itemize}
 
 % https://pmc.ncbi.nlm.nih.gov/articles/PMC7599983/
